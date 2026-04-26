@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, Gift, Heart, Sparkles, Star, Mic, RotateCcw, ShieldCheck, Headphones, Award } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
 import api from '../services/api';
@@ -47,12 +47,16 @@ const Home = () => {
   }, []);
 
   useEffect(() => {
-    // Attempt to fetch from API, fallback to mock if fails
     const fetchProducts = async () => {
       try {
-        const res = await api.get('/products/featured');
-        if (res.data && res.data.length > 0) {
-          setFeaturedProducts(res.data);
+        const res = await api.get('/api/products/available');
+        if (res.data && res.data.data && res.data.data.length > 0) {
+          const mappedProducts = res.data.data.map(p => ({
+            ...p,
+            image: p.imageUrl || null
+          }));
+          // Only show 4 featured products on home page
+          setFeaturedProducts(mappedProducts.slice(0, 4));
         }
       } catch (err) {
         console.log("Using mock data for featured products");
@@ -65,78 +69,73 @@ const Home = () => {
     <div className="min-h-screen bg-cream pb-16">
       
       {/* Hero Section */}
-      <section className="relative bg-cream-dark pt-12 pb-24 overflow-hidden rounded-b-[3rem] mx-4 sm:mx-8 mt-4 shadow-sm">
+      <section className="relative pt-10 pb-20 sm:pt-12 sm:pb-24 overflow-hidden rounded-t-[1rem] rounded-b-[3rem] mx-4 sm:mx-8 mt-4 shadow-sm min-h-[30rem] sm:min-h-[38rem]">
+        <div className="absolute inset-0 overflow-hidden">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={currentImageIndex}
+              className="absolute inset-0"
+              initial={{ x: 100, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              exit={{ x: -100, opacity: 0 }}
+              transition={{ duration: 0.65 }}
+            >
+              <div
+                className="absolute inset-0 bg-cover bg-center"
+                style={{ backgroundImage: `url(${heroImages[currentImageIndex]})` }}
+              />
+            </motion.div>
+          </AnimatePresence>
+          <div className="absolute inset-0 bg-black/40 transition-opacity duration-700" />
+        </div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            
-            <motion.div 
+          {currentImageIndex === 0 && (
+            <motion.div
               initial={{ opacity: 0, x: -50 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8 }}
+              transition={{ duration: 1.0 }}
+              className="max-w-2xl"
             >
-              <h1 className="text-5xl md:text-6xl font-serif font-medium text-primary leading-tight mb-6">
-                Find Perfect<br/>
+              <h1 className="text-4xl sm:text-5xl md:text-6xl font-serif font-medium text-white leading-tight mb-6">
+                Find Perfect<br />
                 <span className="text-gold">Gifts</span> in <span className="text-gold">Seconds</span>
               </h1>
-              <p className="text-lg text-secondary mb-8 max-w-md">
+              <p className="text-base sm:text-lg text-white/80 mb-8 max-w-xl">
                 Powered by AI recommendations and voice search for effortless gift discovery.
               </p>
-              
+
               <div className="flex flex-wrap gap-4 mb-10">
                 <Link to="/shop" className="btn-primary flex items-center space-x-2 hover:bg-gold-dark">
                   <span>SHOP NOW</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
-                <Link to="/about" className="btn-outline">
-                  LEARN MORE
-                </Link>
               </div>
 
-              {/* Tags */}
               <div className="flex flex-wrap gap-3">
-                <span className="bg-white/60 px-4 py-2 rounded-full text-sm font-medium flex items-center space-x-2 border border-white">
+                <span className="bg-white/20 px-4 py-2 rounded-full text-sm font-medium flex items-center space-x-2 border border-white/40 text-white">
                   <Sparkles className="w-4 h-4 text-gold" />
                   <span>AI Shopping Assistant</span>
                 </span>
-                <span className="bg-white/60 px-4 py-2 rounded-full text-sm font-medium flex items-center space-x-2 border border-white">
+                <span className="bg-white/20 px-4 py-2 rounded-full text-sm font-medium flex items-center space-x-2 border border-white/40 text-white">
                   <Mic className="w-4 h-4 text-gold" />
                   <span>Voice Search</span>
                 </span>
-                <span className="bg-white/60 px-4 py-2 rounded-full text-sm font-medium flex items-center space-x-2 border border-white">
-                  <Star className="w-4 h-4 text-gold" />
-                  <span>Personalized</span>
-                </span>
               </div>
             </motion.div>
+          )}
 
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-              className="relative"
-            >
-              <motion.img 
-                key={currentImageIndex}
-                initial={{ opacity: 0.5, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.5 }}
-                src={heroImages[currentImageIndex]} 
-                alt="Luxury Gift" 
-                className="w-full max-w-lg mx-auto rounded-2xl shadow-xl object-cover aspect-[4/3]"
-              />
-              {/* Optional: Navigation dots */}
-              <div className="absolute -bottom-6 left-1/2 transform -translate-x-1/2 flex space-x-2">
-                {heroImages.map((_, idx) => (
-                  <button 
-                    key={idx}
-                    onClick={() => setCurrentImageIndex(idx)}
-                    className={`w-2 h-2 rounded-full transition-all ${idx === currentImageIndex ? 'bg-gold w-6' : 'bg-gray-300'}`}
-                  />
-                ))}
-              </div>
-            </motion.div>
-          </div>
         </div>
+
+          <div className="absolute bottom-8 left-1/2 z-20 flex -translate-x-1/2 items-center justify-center space-x-2">
+            {heroImages.map((_, idx) => (
+              <button
+                key={idx}
+                onClick={() => setCurrentImageIndex(idx)}
+                className={`h-2 rounded-full transition-all ${idx === currentImageIndex ? 'bg-gold w-10' : 'bg-white/50 w-4'}`}
+                aria-label={`Slide ${idx + 1}`}
+              />
+            ))}
+          </div>
       </section>
 
       {/* Categories Strip */}

@@ -21,8 +21,14 @@ const ProductDetail = () => {
   useEffect(() => {
     const fetchProduct = async () => {
       try {
-        const res = await api.get(`/products/${id}`);
-        setProduct(res.data);
+        const res = await api.get(`/api/products/${id}`);
+        if (res.data && res.data.data) {
+          const p = res.data.data;
+          setProduct({
+            ...p,
+            image: p.imageUrl || null
+          });
+        }
       } catch (error) {
         // Fallback to mock data
         const mockP = mockProducts.find(p => p.id === parseInt(id));

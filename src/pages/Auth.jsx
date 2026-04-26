@@ -8,6 +8,8 @@ const Auth = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [address, setAddress] = useState('');
   const { login } = useContext(AuthContext);
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
@@ -18,16 +20,15 @@ const Auth = () => {
     try {
       if (isLogin) {
         await login({ email, password });
-        toast.success("Welcome back!");
+        toast.success('Welcome back!');
         navigate('/dashboard');
       } else {
-        // Mock registration
-        await login({ email, password, name });
-        toast.success("Account created and logged in successfully!");
+        await login({ email, password, name, phone, address });
+        toast.success('Account created and logged in successfully!');
         navigate('/dashboard');
       }
     } catch (error) {
-      toast.error(error.response?.data?.message || "An error occurred");
+      toast.error(error.message || 'An error occurred');
     } finally {
       setLoading(false);
     }
@@ -84,6 +85,34 @@ const Auth = () => {
               placeholder="••••••••" 
             />
           </div>
+
+          {!isLogin && (
+            <>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+                <input
+                  type="tel"
+                  pattern="[0-9]{10}"
+                  required
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  className="input-field"
+                  placeholder="9876543210"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Address (optional)</label>
+                <input
+                  type="text"
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  className="input-field"
+                  placeholder="123 Gift Street, City"
+                />
+              </div>
+            </>
+          )}
 
           <button 
             type="submit" 

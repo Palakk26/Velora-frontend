@@ -31,9 +31,13 @@ const Shop = () => {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const res = await api.get('/products');
-        if (res.data && res.data.length > 0) {
-          setProducts(res.data);
+        const res = await api.get('/api/products/available');
+        if (res.data && res.data.data && res.data.data.length > 0) {
+          const mappedProducts = res.data.data.map(p => ({
+            ...p,
+            image: p.imageUrl || null
+          }));
+          setProducts(mappedProducts);
         }
       } catch (error) {
         console.log("Using mock data for shop");

@@ -8,47 +8,100 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Check if user is logged in
     const checkUser = async () => {
-      const token = localStorage.getItem('token');
-      if (token) {
-        try {
-          // Assuming there's an endpoint to get the current user profile
-          // Since it's mock/standard, let's just set a mock user for now or try API
-          // const response = await api.get('/users/profile');
-          // setUser(response.data);
-          
-          // MOCK:
-          setUser({ name: 'Priya', email: 'priya@example.com' });
-        } catch (error) {
-          console.error("Failed to fetch user", error);
-          localStorage.removeItem('token');
+      try {
+        // The backend returns the authenticated user's email/details
+        const response = await api.get('/api/users/maikonhu');
+        if (response.data && response.data.includes('->')) {
+            const email = response.data.split(' -> ')[0];
+            const profileRes = await api.get(`/api/users/email/${email}`);
+            setUser(profileRes.data.data); // ApiResponseDTO structure
         }
+      } catch (error) {
+        console.error("Not logged in or failed to fetch user");
+        setUser(null);
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     };
 
     checkUser();
   }, []);
 
+  const parseAuthError = (error) => {
+    if (!error) return 'An unexpected error occurred';
+
+    if (error.response) {
+      const { status, data } = error.response;
+      const serverMessage = data?.message || data?.error;
+      const validationErrors = data?.validationErrors;
+      if (validationErrors && typeof validationErrors === 'object') {
+        return Object.values(validationErrors).filter(Boolean).join('. ');
+      }
+      if (serverMessage) {
+        return serverMessage;
+      }
+      if (status === 401) {
+        return 'Invalid email or password';
+      }
+      if (status === 403) {
+        return 'Access denied';
+      }
+      if (status === 409) {
+        return 'A user with this email already exists';
+      }
+      if (status >= 500) {
+        return 'Server error. Please try again later';
+      }
+      return `Request failed with status ${status}`;
+    }
+
+    if (error.request) {
+      return 'Unable to reach the backend server. Please make sure it is running at http://localhost:8080';
+    }
+
+    return error.message || 'An unexpected error occurred';
+  };
+
   const login = async (credentials) => {
     try {
-      const response = await api.post('/auth/login', credentials);
-      const { token, user: userData } = response.data;
-      localStorage.setItem('token', token);
-      setUser(userData || { name: credentials.name || 'Priya', email: credentials.email });
+      if (credentials.name) {
+        // Registration flow
+        const registerData = {
+          fullName: credentials.name,
+          email: credentials.email,
+          password: credentials.password,
+          phone: credentials.phone || '0000000000',
+          address: credentials.address || '',
+        };
+        await api.post('/api/users/register-user', registerData);
+      }
+
+      const formData = new URLSearchParams();
+      formData.append('email', credentials.email);
+      formData.append('password', credentials.password);
+
+      await api.post('/auth/login', formData.toString(), {
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+        },
+      });
+
+      const profileRes = await api.get(`/api/users/email/${credentials.email}`);
+      setUser(profileRes.data.data);
       return true;
     } catch (error) {
-      console.error("Login error", error);
-      console.log("Falling back to mock login");
-      localStorage.setItem('token', 'mock-token-123');
-      setUser({ name: credentials.name || 'Priya', email: credentials.email });
-      return true;
+      console.error('Login/Register error', error);
+      throw new Error(parseAuthError(error));
     }
   };
 
-  const logout = () => {
-    localStorage.removeItem('token');
+  const logout = async () => {
+    try {
+      await api.post('/auth/logout');
+    } catch(err) {
+      console.error(err);
+    }
     setUser(null);
   };
 
