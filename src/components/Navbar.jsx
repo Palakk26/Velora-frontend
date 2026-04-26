@@ -169,7 +169,7 @@ const Navbar = () => {
             onClick={() => setIsMenuOpen(false)}
             className="absolute inset-0 bg-black/10"
           />
-          <div className="relative bg-white shadow-lg absolute top-20 left-0 w-full border-t border-gray-100">
+          <div className=" bg-white shadow-lg absolute top-20 left-0 w-full border-t border-gray-100">
             <div className="px-4 pt-2 pb-6 space-y-1">
               <div className="mb-4 relative">
                 <input

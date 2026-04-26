@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, Gift, Heart, Sparkles, Star, Mic, RotateCcw, ShieldCheck, Headphones, Award } from 'lucide-react';
+import { ArrowRight, Gift, Heart, Sparkles, Star, Mic, RotateCcw, ShieldCheck, Headphones, Award,Crown } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
 import { fetchAvailableProducts } from '../services/api';
 import heroimg from '../assets/heroimg.png';
@@ -16,7 +16,7 @@ const categories = [
   { name: 'Anniversary Gifts', icon: Heart },
   { name: 'Wedding Gifts', icon: Sparkles }, // Using Sparkles as Rings substitute
   { name: 'Corporate Gifts', icon: Award },
-  { name: 'Personalized Gifts', icon: Star },
+  { name: 'Personalized Gifts', icon: Crown }, 
   { name: 'New Arrivals', icon: Star }
 ];
 

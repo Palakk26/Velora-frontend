@@ -40,7 +40,7 @@ const AIAssistantWidget = () => {
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
         onClick={() => setIsOpen(true)}
-        className={`fixed bottom-4 right-4 z-50 rounded-full shadow-2xl transition-colors transform origin-bottom-right w-14 h-14 lg:w-[6rem] lg:h-[6rem] ${isOpen ? 'hidden' : 'bg-primary text-gold hover:bg-black'}`}
+        className={`fixed bottom-4 right-4 z-50 rounded-full shadow-2xl transition-colors transform origin-bottom-right w-20 h-20 lg:w-[6rem] lg:h-[6rem] ${isOpen ? 'hidden' : 'bg-primary text-gold hover:bg-black'}`}
       >
         <img src={chatbotIcon} alt="Chatbot" className="w-full h-full rounded-full object-cover" />
       </motion.button>

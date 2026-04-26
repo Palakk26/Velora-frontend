@@ -46,7 +46,7 @@ export const CartProvider = ({ children }) => {
     }
     try {
       const response = await api.post('/api/cart/items', { productId: product.id, quantity: 1 });
-      toast.success("Added to cart");
+      // toast.success("Added to cart");
       if (response.data && response.data.data && response.data.data.items) {
         setCart(response.data.data.items.map(mapCartItem));
       }
