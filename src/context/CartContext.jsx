@@ -5,6 +5,18 @@ import toast from 'react-hot-toast';
 
 export const CartContext = createContext();
 
+const mapCartItem = (item) => ({
+  id: item.productId,
+  name: item.productName,
+  image: item.productImage,
+  price: item.unitPrice,
+  quantity: item.quantity,
+  cartItemId: item.id,
+  sku: item.productSku,
+  subTotal: item.subTotal,
+  availableStock: item.availableStock,
+});
+
 export const CartProvider = ({ children }) => {
   const [cart, setCart] = useState([]);
   const { user } = useContext(AuthContext);
@@ -15,7 +27,7 @@ export const CartProvider = ({ children }) => {
         try {
           const response = await api.get(`/api/cart/${user.id}`);
           if (response.data && response.data.data && response.data.data.items) {
-             setCart(response.data.data.items.map(i => ({...i.product, cartItemId: i.id, quantity: i.quantity})));
+             setCart(response.data.data.items.map(mapCartItem));
           }
         } catch (error) {
           console.error("Failed to fetch cart", error);
@@ -33,12 +45,10 @@ export const CartProvider = ({ children }) => {
       return;
     }
     try {
-      await api.post('/api/cart/items', { productId: product.id, quantity: 1 });
+      const response = await api.post('/api/cart/items', { productId: product.id, quantity: 1 });
       toast.success("Added to cart");
-      
-      const response = await api.get(`/api/cart/${user.id}`);
       if (response.data && response.data.data && response.data.data.items) {
-        setCart(response.data.data.items.map(i => ({...i.product, cartItemId: i.id, quantity: i.quantity})));
+        setCart(response.data.data.items.map(mapCartItem));
       }
     } catch (error) {
       console.error(error);
@@ -51,8 +61,12 @@ export const CartProvider = ({ children }) => {
     try {
       const item = cart.find(i => i.id === productId);
       if(item && item.cartItemId) {
-         await api.delete(`/api/cart/${user.id}/items/${item.cartItemId}`);
-         setCart(prev => prev.filter(i => i.id !== productId));
+         const response = await api.delete(`/api/cart/${user.id}/items/${item.cartItemId}`);
+         if (response.data?.data?.items) {
+           setCart(response.data.data.items.map(mapCartItem));
+         } else {
+           setCart(prev => prev.filter(i => i.id !== productId));
+         }
          toast.success("Removed from cart");
       }
     } catch (error) {
@@ -63,19 +77,16 @@ export const CartProvider = ({ children }) => {
   const updateQuantity = async (productId, amount) => {
     if(!user) return;
     try {
+       let response;
        if (amount > 0) {
-         await api.patch(`/api/cart/${user.id}/products/${productId}/increment?quantity=${amount}`);
+         response = await api.patch(`/api/cart/${user.id}/products/${productId}/increment?quantity=${amount}`);
        } else {
-         await api.patch(`/api/cart/${user.id}/products/${productId}/decrement?quantity=${Math.abs(amount)}`);
+         response = await api.patch(`/api/cart/${user.id}/products/${productId}/decrement?quantity=${Math.abs(amount)}`);
        }
-       
-       setCart(prev => prev.map(item => {
-         if (item.id === productId) {
-           const newQ = item.quantity + amount;
-           return { ...item, quantity: newQ > 0 ? newQ : 1 };
-         }
-         return item;
-       }));
+
+       if (response?.data?.data?.items) {
+         setCart(response.data.data.items.map(mapCartItem));
+       }
     } catch (error) {
       console.error(error);
     }

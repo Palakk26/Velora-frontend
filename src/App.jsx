@@ -9,6 +9,7 @@ import { WishlistProvider } from './context/WishlistContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import AIAssistantWidget from './components/AIAssistantWidget';
+import ScrollToTop from './components/ScrollToTop';
 
 // Lazy loaded pages
 const Home = lazy(() => import('./pages/Home'));
@@ -36,6 +37,7 @@ function App() {
       <CartProvider>
         <WishlistProvider>
           <Router>
+            <ScrollToTop />
             <div className="flex flex-col min-h-screen relative font-sans">
             <Toaster position="top-center" toastOptions={{
               duration: 3000,

@@ -1,5 +1,6 @@
 import React, { useState, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Eye, EyeOff } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
 import toast from 'react-hot-toast';
 
@@ -10,6 +11,7 @@ const Auth = () => {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const { login } = useContext(AuthContext);
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
@@ -76,14 +78,24 @@ const Auth = () => {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
-            <input 
-              type="password" 
-              required 
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="input-field" 
-              placeholder="••••••••" 
-            />
+            <div className="relative">
+              <input 
+                type={showPassword ? 'text' : 'password'}
+                required 
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="input-field pr-12" 
+                placeholder="••••••••" 
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-primary transition-colors"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+              </button>
+            </div>
           </div>
 
           {!isLogin && (
@@ -130,10 +142,9 @@ const Auth = () => {
         </div>
 
         <button 
-          onClick={async () => {
-            await login({ email: 'google@example.com', password: 'mock-google-login', name: 'Google User' });
-            toast.success("Logged in with Google!");
-            navigate('/dashboard');
+          type="button"
+          onClick={() => {
+            toast('Google sign-in is not connected yet.');
           }}
           className="mt-6 w-full flex items-center justify-center space-x-2 border border-gray-200 rounded-lg py-2 hover:bg-gray-50 transition-colors"
         >

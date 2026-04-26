@@ -3,6 +3,8 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { ShoppingCart, Heart, Share2, ShieldCheck, Truck, RotateCcw } from 'lucide-react';
 import api from '../services/api';
 import { CartContext } from '../context/CartContext';
+import { AuthContext } from '../context/AuthContext';
+import { WishlistContext } from '../context/WishlistContext';
 import toast from 'react-hot-toast';
 
 const mockProducts = [
@@ -17,6 +19,8 @@ const ProductDetail = () => {
   const [loading, setLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
   const { addToCart } = useContext(CartContext);
+  const { user } = useContext(AuthContext);
+  const { toggleWishlist, isInWishlist } = useContext(WishlistContext);
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -46,6 +50,18 @@ const ProductDetail = () => {
       addToCart(product);
     }
     toast.success(`${quantity} x ${product.name} added to cart!`);
+  };
+
+  const handleWishlist = () => {
+    if (!user) {
+      toast.error("Please log in to use your wishlist.");
+      navigate('/login');
+      return;
+    }
+
+    const wasInWishlist = isInWishlist(product.id);
+    toggleWishlist(product);
+    toast.success(wasInWishlist ? `${product.name} removed from wishlist!` : `${product.name} added to wishlist!`);
   };
 
   if (loading) return <div className="min-h-screen bg-cream flex items-center justify-center">Loading...</div>;
@@ -91,7 +107,7 @@ const ProductDetail = () => {
               
               <button 
                 onClick={handleAddToCart}
-                className="btn-primary flex-grow flex items-center justify-center space-x-2"
+                className="btn-primary flex-grow flex items-center justify-center space-x-2 hover:bg-gold active:scale-90 transition-all"
               >
                 <ShoppingCart className="w-5 h-5" />
                 <span>Add to Cart</span>
@@ -99,9 +115,13 @@ const ProductDetail = () => {
             </div>
 
             <div className="flex space-x-4 mb-8">
-              <button className="flex items-center space-x-2 text-gray-500 hover:text-red-500 transition-colors text-sm font-medium">
-                <Heart className="w-4 h-4" />
-                <span>Add to Wishlist</span>
+              <button
+                type="button"
+                onClick={handleWishlist}
+                className={`flex items-center space-x-2 transition-colors text-sm font-medium ${isInWishlist(product.id) ? 'text-red-500' : 'text-gray-500 hover:text-red-500'}`}
+              >
+                <Heart className={`w-4 h-4 ${isInWishlist(product.id) ? 'fill-current' : ''}`} />
+                <span>{isInWishlist(product.id) ? 'Wishlisted' : 'Add to Wishlist'}</span>
               </button>
               <button className="flex items-center space-x-2 text-gray-500 hover:text-primary transition-colors text-sm font-medium">
                 <Share2 className="w-4 h-4" />

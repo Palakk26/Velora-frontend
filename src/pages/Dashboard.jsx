@@ -2,13 +2,17 @@ import React, { useContext, useState } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { Package, Heart, Settings, LogOut, User } from 'lucide-react';
+import toast from 'react-hot-toast';
 
 const Dashboard = () => {
   const { user, logout, updateUser } = useContext(AuthContext);
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('orders');
   const [editName, setEditName] = useState(user?.name || '');
-  const [editAvatar, setEditAvatar] = useState(user?.avatar || '');
+  const [editEmail, setEditEmail] = useState(user?.email || '');
+  const [editPhone, setEditPhone] = useState(user?.phone || '');
+  const [editAddress, setEditAddress] = useState(user?.address || '');
+  const [saving, setSaving] = useState(false);
 
   // Real orders (empty for new users)
   const orders = user?.orders || [];
@@ -23,9 +27,26 @@ const Dashboard = () => {
     navigate('/');
   };
 
-  const handleUpdateProfile = (e) => {
+  const handleUpdateProfile = async (e) => {
     e.preventDefault();
-    updateUser({ name: editName, avatar: editAvatar });
+    setSaving(true);
+    try {
+      const updatedUser = await updateUser({
+        fullName: editName,
+        email: editEmail,
+        phone: editPhone,
+        address: editAddress,
+      });
+      setEditName(updatedUser.name || '');
+      setEditEmail(updatedUser.email || '');
+      setEditPhone(updatedUser.phone || '');
+      setEditAddress(updatedUser.address || '');
+      toast.success('Account settings updated');
+    } catch (error) {
+      toast.error(error.message || 'Failed to update account settings');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -147,17 +168,37 @@ const Dashboard = () => {
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Profile Image URL</label>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Gmail</label>
                       <input 
-                        type="text" 
-                        value={editAvatar}
-                        onChange={(e) => setEditAvatar(e.target.value)}
+                        type="email" 
+                        value={editEmail}
+                        onChange={(e) => setEditEmail(e.target.value)}
                         className="w-full border border-gray-200 rounded-lg py-2 px-4 focus:outline-none focus:border-gold" 
-                        placeholder="https://example.com/avatar.jpg"
+                        placeholder="you@example.com"
                       />
                     </div>
-                    <button type="submit" className="btn-primary py-2 px-6">
-                      Save Changes
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+                      <input 
+                        type="tel" 
+                        value={editPhone}
+                        onChange={(e) => setEditPhone(e.target.value)}
+                        className="w-full border border-gray-200 rounded-lg py-2 px-4 focus:outline-none focus:border-gold" 
+                        placeholder="9876543210"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Address</label>
+                      <input 
+                        type="text" 
+                        value={editAddress}
+                        onChange={(e) => setEditAddress(e.target.value)}
+                        className="w-full border border-gray-200 rounded-lg py-2 px-4 focus:outline-none focus:border-gold" 
+                        placeholder="123 Gift Street, City"
+                      />
+                    </div>
+                    <button type="submit" disabled={saving} className="btn-primary py-2 px-6">
+                      {saving ? 'Saving...' : 'Save Changes'}
                     </button>
                   </form>
                 </>

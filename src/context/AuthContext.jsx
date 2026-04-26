@@ -3,6 +3,11 @@ import api from '../services/api';
 
 export const AuthContext = createContext();
 
+const normalizeUser = (userData) => ({
+  ...userData,
+  name: userData?.fullName || userData?.name || '',
+});
+
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -10,12 +15,13 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const checkUser = async () => {
       try {
-        // The backend returns the authenticated user's email/details
-        const response = await api.get('/api/users/maikonhu');
-        if (response.data && response.data.includes('->')) {
-            const email = response.data.split(' -> ')[0];
-            const profileRes = await api.get(`/api/users/email/${email}`);
-            setUser(profileRes.data.data); // ApiResponseDTO structure
+        const response = await api.get('/api/users/me', {
+          validateStatus: (status) => status === 200 || status === 401,
+        });
+        if (response.status === 200 && response.data?.data) {
+          setUser(normalizeUser(response.data.data));
+        } else {
+          setUser(null);
         }
       } catch (error) {
         console.error("Not logged in or failed to fetch user");
@@ -87,8 +93,8 @@ export const AuthProvider = ({ children }) => {
         },
       });
 
-      const profileRes = await api.get(`/api/users/email/${credentials.email}`);
-      setUser(profileRes.data.data);
+      const profileRes = await api.get('/api/users/me');
+      setUser(normalizeUser(profileRes.data.data));
       return true;
     } catch (error) {
       console.error('Login/Register error', error);
@@ -105,8 +111,37 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
-  const updateUser = (newUserData) => {
-    setUser({ ...user, ...newUserData });
+  const updateUser = async (newUserData) => {
+    if (!user?.id) {
+      throw new Error('User is not available');
+    }
+
+    const payload = {};
+
+    if (typeof newUserData.fullName === 'string' && newUserData.fullName !== (user.fullName || user.name || '')) {
+      payload.fullName = newUserData.fullName;
+    }
+
+    if (typeof newUserData.email === 'string' && newUserData.email !== (user.email || '')) {
+      payload.email = newUserData.email;
+    }
+
+    if (typeof newUserData.phone === 'string' && newUserData.phone !== (user.phone || '')) {
+      payload.phone = newUserData.phone;
+    }
+
+    if (typeof newUserData.address === 'string' && newUserData.address !== (user.address || '')) {
+      payload.address = newUserData.address;
+    }
+
+    if (Object.keys(payload).length === 0) {
+      return user;
+    }
+
+    const response = await api.put(`/api/users/${user.id}`, payload);
+    const updatedUser = normalizeUser(response.data?.data || payload);
+    setUser((prev) => ({ ...prev, ...updatedUser }));
+    return updatedUser;
   };
 
   const addOrder = (order) => {

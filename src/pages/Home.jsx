@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, Gift, Heart, Sparkles, Star, Mic, RotateCcw, ShieldCheck, Headphones, Award } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
-import api from '../services/api';
+import { fetchAvailableProducts } from '../services/api';
 import heroimg from '../assets/heroimg.png';
 import heroimg2 from '../assets/heroimg2.png';
 import heroimg3 from '../assets/heroimg3.png';
@@ -35,8 +35,8 @@ const features = [
 ];
 
 const Home = () => {
-  const [featuredProducts, setFeaturedProducts] = useState(mockProducts);
-  const [loading, setLoading] = useState(false);
+  const [featuredProducts, setFeaturedProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
   useEffect(() => {
@@ -48,18 +48,15 @@ const Home = () => {
 
   useEffect(() => {
     const fetchProducts = async () => {
+      setLoading(true);
       try {
-        const res = await api.get('/api/products/available');
-        if (res.data && res.data.data && res.data.data.length > 0) {
-          const mappedProducts = res.data.data.map(p => ({
-            ...p,
-            image: p.imageUrl || null
-          }));
-          // Only show 4 featured products on home page
-          setFeaturedProducts(mappedProducts.slice(0, 4));
-        }
+        const products = await fetchAvailableProducts();
+        setFeaturedProducts(products.length > 0 ? products.slice(0, 4) : mockProducts);
       } catch (err) {
-        console.log("Using mock data for featured products");
+        console.log('Using mock data for featured products');
+        setFeaturedProducts(mockProducts);
+      } finally {
+        setLoading(false);
       }
     };
     fetchProducts();
@@ -113,11 +110,11 @@ const Home = () => {
 
               <div className="flex flex-wrap gap-3">
                 <span className="bg-white/20 px-4 py-2 rounded-full text-sm font-medium flex items-center space-x-2 border border-white/40 text-white">
-                  <Sparkles className="w-4 h-4 text-gold" />
+                  <Sparkles className="w-4 h-4 text-amber-700" />
                   <span>AI Shopping Assistant</span>
                 </span>
                 <span className="bg-white/20 px-4 py-2 rounded-full text-sm font-medium flex items-center space-x-2 border border-white/40 text-white">
-                  <Mic className="w-4 h-4 text-gold" />
+                  <Mic className="w-4 h-4 text-amber-700" />
                   <span>Voice Search</span>
                 </span>
               </div>
@@ -163,11 +160,15 @@ const Home = () => {
           <div className="w-16 h-0.5 bg-gold mx-auto mt-4"></div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          {featuredProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        {loading ? (
+          <div className="text-center text-gray-500 py-10">Loading featured products...</div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            {featuredProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Features Strip */}

@@ -1,14 +1,13 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080',
+  baseURL: import.meta.env.VITE_API_BASE_URL || '',
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
-// Request interceptor to add the auth token header to requests
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('token');
@@ -28,13 +27,22 @@ api.interceptors.response.use(
     return response;
   },
   (error) => {
-    if (error.response && error.response.status === 401) {
-      // Unauthorized, clear token and maybe redirect to login
+    if (error.response?.status === 401) {
       localStorage.removeItem('token');
-      window.location.href = '/login';
     }
     return Promise.reject(error);
   }
 );
+
+export const normalizeProduct = (product) => ({
+  ...product,
+  image: product?.imageUrl || product?.image || null,
+});
+
+export const fetchAvailableProducts = async () => {
+  const response = await api.get('/api/products/available');
+  const products = Array.isArray(response?.data?.data) ? response.data.data : [];
+  return products.map(normalizeProduct);
+};
 
 export default api;

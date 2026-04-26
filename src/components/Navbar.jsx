@@ -7,6 +7,7 @@ import veloraLogo from '../assets/velora_logo.png';
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isOccasionOpen, setIsOccasionOpen] = useState(false);
   const { cart } = useContext(CartContext);
   const { user, logout } = useContext(AuthContext);
 
@@ -36,15 +37,24 @@ const Navbar = () => {
           <div className="hidden md:flex space-x-8 items-center">
             <Link to="/" className="text-primary hover:text-gold transition-colors font-medium text-sm uppercase tracking-wide">Home</Link>
             <Link to="/shop" className="text-primary hover:text-gold transition-colors font-medium text-sm uppercase tracking-wide">Shop</Link>
-            <div className="relative group py-6">
+            <div
+              className="relative py-6"
+              onMouseEnter={() => setIsOccasionOpen(true)}
+              onMouseLeave={() => setIsOccasionOpen(false)}
+            >
               <Link to="/shop?category=occasion" className="text-primary hover:text-gold transition-colors font-medium text-sm uppercase tracking-wide flex items-center space-x-1">
                 <span>Gift by Occasion</span>
-                <ChevronDown className="w-4 h-4" />
+                <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isOccasionOpen ? 'rotate-0' : 'rotate-180'}`} />
               </Link>
-              <div className="absolute left-0 top-16 w-48 bg-white rounded-xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.15)] border border-gray-100 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50">
+              <div className={`absolute left-0 top-16 w-48 bg-white rounded-xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.15)] border border-gray-100 transition-all duration-200 z-50 ${isOccasionOpen ? 'opacity-100 visible translate-y-0' : 'opacity-0 invisible -translate-y-2'}`}>
                 <div className="py-2">
                   {['Birthday', 'Wedding', 'Festival', 'Valentine', 'Baby Shower', 'Corporate', 'Anniversary'].map((occ) => (
-                    <Link key={occ} to={`/shop?category=${occ}`} className="block px-4 py-2 text-sm text-gray-600 hover:bg-gray-50 hover:text-primary transition-colors">
+                    <Link
+                      key={occ}
+                      to={`/shop?category=${occ}`}
+                      onClick={() => setIsOccasionOpen(false)}
+                      className="block px-4 py-2 text-sm text-gray-600 hover:bg-gray-50 hover:text-primary transition-colors"
+                    >
                       {occ}
                     </Link>
                   ))}
@@ -152,23 +162,31 @@ const Navbar = () => {
 
       {/* Mobile Navigation */}
       {isMenuOpen && (
-        <div className="md:hidden bg-white shadow-lg absolute w-full left-0 z-40 border-t border-gray-100">
-          <div className="px-4 pt-2 pb-6 space-y-1">
-            <div className="mb-4 relative">
-              <input
-                type="text"
-                placeholder="Search for gifts..."
-                className="w-full bg-gray-50 border border-gray-200 rounded-full py-2 pl-10 pr-10 focus:outline-none focus:border-gold text-sm"
-              />
-              <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+        <div className="md:hidden fixed inset-0 z-40">
+          <button
+            type="button"
+            aria-label="Close mobile menu"
+            onClick={() => setIsMenuOpen(false)}
+            className="absolute inset-0 bg-black/10"
+          />
+          <div className="relative bg-white shadow-lg absolute top-20 left-0 w-full border-t border-gray-100">
+            <div className="px-4 pt-2 pb-6 space-y-1">
+              <div className="mb-4 relative">
+                <input
+                  type="text"
+                  placeholder="Search for gifts..."
+                  className="w-full bg-gray-50 border border-gray-200 rounded-full py-2 pl-10 pr-10 focus:outline-none focus:border-gold text-sm"
+                />
+                <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+              </div>
+              <Link to="/" onClick={() => setIsMenuOpen(false)} className="block px-3 py-2 text-primary hover:text-gold hover:bg-cream rounded-md text-base font-medium">Home</Link>
+              <Link to="/shop" onClick={() => setIsMenuOpen(false)} className="block px-3 py-2 text-primary hover:text-gold hover:bg-cream rounded-md text-base font-medium">Shop</Link>
+              <Link to={user ? "/dashboard" : "/login"} onClick={() => setIsMenuOpen(false)} className="block px-3 py-2 text-primary hover:text-gold hover:bg-cream rounded-md text-base font-medium">Profile</Link>
+              <Link to={user ? "/cart" : "/login"} onClick={() => setIsMenuOpen(false)} className="block px-3 py-2 text-primary hover:text-gold hover:bg-cream rounded-md text-base font-medium flex justify-between">
+                Cart
+                <span className="bg-gold text-white px-2 py-0.5 rounded-full text-xs">{cartItemsCount}</span>
+              </Link>
             </div>
-            <Link to="/" className="block px-3 py-2 text-primary hover:text-gold hover:bg-cream rounded-md text-base font-medium">Home</Link>
-            <Link to="/shop" className="block px-3 py-2 text-primary hover:text-gold hover:bg-cream rounded-md text-base font-medium">Shop</Link>
-            <Link to={user ? "/dashboard" : "/login"} className="block px-3 py-2 text-primary hover:text-gold hover:bg-cream rounded-md text-base font-medium">Profile</Link>
-            <Link to={user ? "/cart" : "/login"} className="block px-3 py-2 text-primary hover:text-gold hover:bg-cream rounded-md text-base font-medium flex justify-between">
-              Cart
-              <span className="bg-gold text-white px-2 py-0.5 rounded-full text-xs">{cartItemsCount}</span>
-            </Link>
           </div>
         </div>
       )}
